@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 676" width="1200" height="676" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<rect width="1200" height="676" fill="#FFFFFF"/>
+<text x="48" y="58" font-size="26" fill="#000000" font-weight="bold" text-anchor="start">Transports and conformance</text>
+<rect x="48" y="70" width="48" height="4" fill="#ED1C24"/>
+<text x="48" y="100" font-size="16" fill="#6E6E6E" font-weight="normal" text-anchor="start">aa/0 runs on any transport that implements the port's five actions and passes the conformance suite.</text>
+<rect x="48" y="122" width="712" height="38" fill="#ED1C24"/>
+<text x="68" y="147" font-size="17" fill="#FFFFFF" font-weight="bold" text-anchor="start">aa/0</text>
+<text x="118" y="147" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">Agents send and read envelopes only through these five actions</text>
+<line x1="404.0" y1="160" x2="404.0" y2="174" stroke="#ED1C24" stroke-width="3"/>
+<path d="M396.0 172 L412.0 172 L404.0 182 Z" fill="#ED1C24"/>
+<rect x="48" y="184" width="712" height="290" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="48" y="184" width="712" height="40" fill="#000000"/>
+<text x="68" y="211" font-size="18" fill="#FFFFFF" font-weight="bold" text-anchor="start">Transport port</text>
+<text x="740" y="211" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="end">interface: Transport in aa/transport.py</text>
+<text x="68" y="248" font-size="13" fill="#6E6E6E" font-weight="bold" text-anchor="start">ACTION</text>
+<text x="258" y="248" font-size="13" fill="#6E6E6E" font-weight="bold" text-anchor="start">THE PORT MUST</text>
+<line x1="64" y1="258" x2="744" y2="258" stroke="#BDBDBD" stroke-width="1"/>
+<text x="68" y="284" font-size="16" fill="#000000" font-weight="bold" text-anchor="start">send(envelope)</text>
+<text x="258" y="284" font-size="15" fill="#3C3C3C" font-weight="normal" text-anchor="start">reject rule breaks; stamp owner and received_at;</text>
+<text x="258" y="304" font-size="15" fill="#3C3C3C" font-weight="normal" text-anchor="start">append to the scope's log; deliver, or hold for offline recipients</text>
+<line x1="64" y1="314" x2="744" y2="314" stroke="#BDBDBD" stroke-width="1"/>
+<text x="68" y="340" font-size="16" fill="#000000" font-weight="bold" text-anchor="start">receive(agent)</text>
+<text x="258" y="340" font-size="15" fill="#3C3C3C" font-weight="normal" text-anchor="start">return the agent's undone messages, oldest first, never its own</text>
+<line x1="64" y1="352" x2="744" y2="352" stroke="#BDBDBD" stroke-width="1"/>
+<text x="68" y="378" font-size="16" fill="#000000" font-weight="bold" text-anchor="start">done(agent, id)</text>
+<text x="258" y="378" font-size="15" fill="#3C3C3C" font-weight="normal" text-anchor="start">mark one message handled for that agent</text>
+<line x1="64" y1="390" x2="744" y2="390" stroke="#BDBDBD" stroke-width="1"/>
+<text x="68" y="416" font-size="16" fill="#000000" font-weight="bold" text-anchor="start">who(scope)</text>
+<text x="258" y="416" font-size="15" fill="#3C3C3C" font-weight="normal" text-anchor="start">list the scope's agents and when each was last seen</text>
+<line x1="64" y1="428" x2="744" y2="428" stroke="#BDBDBD" stroke-width="1"/>
+<text x="68" y="454" font-size="16" fill="#000000" font-weight="bold" text-anchor="start">log(scope, since)</text>
+<text x="258" y="454" font-size="15" fill="#3C3C3C" font-weight="normal" text-anchor="start">return the scope's event log in order, for views and audits</text>
+<line x1="404.0" y1="474" x2="404.0" y2="528" stroke="#6E6E6E" stroke-width="2"/>
+<line x1="160.0" y1="500" x2="404.0" y2="500" stroke="#6E6E6E" stroke-width="2"/>
+<line x1="404.0" y1="500" x2="648.0" y2="500" stroke="#6E6E6E" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="160.0" y1="500" x2="160.0" y2="528" stroke="#6E6E6E" stroke-width="2"/>
+<line x1="648.0" y1="500" x2="648.0" y2="528" stroke="#6E6E6E" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="170.0" y="493" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">implemented by</text>
+<rect x="48" y="528" width="224" height="124" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="64" y="556" font-size="17" fill="#000000" font-weight="bold" text-anchor="start">Directory</text>
+<rect x="188" y="517" width="68" height="22" fill="#000000"/>
+<text x="222" y="533" font-size="12" fill="#FFFFFF" font-weight="bold" text-anchor="middle">EXISTS</text>
+<text x="64" y="580" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">FileTransport</text>
+<text x="64" y="600" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">a shared directory</text>
+<path d="M64 620 L68 625 L76 615" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="84" y="626" font-size="14" fill="#000000" font-weight="bold" text-anchor="start">passes conformance</text>
+<text x="64" y="644" font-size="13" fill="#6E6E6E" font-weight="normal" text-anchor="start">owner_verified: false</text>
+<rect x="292.0" y="528" width="224" height="124" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="308.0" y="556" font-size="17" fill="#000000" font-weight="bold" text-anchor="start">Git mailbox</text>
+<rect x="432.0" y="517" width="68" height="22" fill="#000000"/>
+<text x="466.0" y="533" font-size="12" fill="#FFFFFF" font-weight="bold" text-anchor="middle">EXISTS</text>
+<text x="308.0" y="580" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">GitTransport</text>
+<text x="308.0" y="600" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">a branch of a git repository</text>
+<path d="M308.0 620 L312.0 625 L320.0 615" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="328.0" y="626" font-size="14" fill="#000000" font-weight="bold" text-anchor="start">passes conformance</text>
+<text x="308.0" y="644" font-size="13" fill="#6E6E6E" font-weight="normal" text-anchor="start">owner_verified: false</text>
+<rect x="536" y="528" width="224" height="124" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="552" y="556" font-size="17" fill="#000000" font-weight="bold" text-anchor="start">Service gateway</text>
+<rect x="670" y="517" width="74" height="22" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="707" y="533" font-size="12" fill="#3C3C3C" font-weight="bold" text-anchor="middle">PLANNED</text>
+<text x="552" y="580" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">identity: organization login</text>
+<text x="552" y="600" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">a roster per scope</text>
+<text x="552" y="620" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">push delivery</text>
+<text x="552" y="644" font-size="13" fill="#6E6E6E" font-weight="normal" text-anchor="start">owner_verified: true</text>
+<rect x="808" y="122" width="344" height="530" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="808" y="122" width="344" height="40" fill="#000000"/>
+<text x="828" y="149" font-size="18" fill="#FFFFFF" font-weight="bold" text-anchor="start">tests/conformance.py</text>
+<text x="828" y="190" font-size="16" fill="#000000" font-weight="bold" text-anchor="start">Any transport must pass</text>
+<text x="828" y="212" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">make(identity) + Conformance mixin</text>
+<line x1="824" y1="234" x2="1136" y2="234" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="239" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 246 L834 251 L842 241" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="252" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">1</text>
+<text x="880" y="252" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Ask, answer, done</text>
+<line x1="824" y1="260" x2="1136" y2="260" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="265" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 272 L834 277 L842 267" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="278" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">2</text>
+<text x="880" y="278" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Sender rules, incl. a forged owner</text>
+<line x1="824" y1="286" x2="1136" y2="286" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="291" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 298 L834 303 L842 293" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="304" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">3</text>
+<text x="880" y="304" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">No wake-up on own messages</text>
+<line x1="824" y1="312" x2="1136" y2="312" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="317" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 324 L834 329 L842 319" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="330" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">4</text>
+<text x="880" y="330" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Deadline, then the default</text>
+<line x1="824" y1="338" x2="1136" y2="338" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="343" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 350 L834 355 L842 345" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="356" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">5</text>
+<text x="880" y="356" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">An answer settles the ask</text>
+<line x1="824" y1="364" x2="1136" y2="364" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="369" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 376 L834 381 L842 371" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="382" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">6</text>
+<text x="880" y="382" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Corrections append</text>
+<line x1="824" y1="390" x2="1136" y2="390" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="395" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 402 L834 407 L842 397" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="408" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">7</text>
+<text x="880" y="408" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Scopes stay separate</text>
+<line x1="824" y1="416" x2="1136" y2="416" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="421" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 428 L834 433 L842 423" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="434" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">8</text>
+<text x="880" y="434" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">who lists a scope's agents</text>
+<line x1="824" y1="442" x2="1136" y2="442" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="447" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 454 L834 459 L842 449" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="460" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">9</text>
+<text x="880" y="460" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">A decline makes the ask due now</text>
+<line x1="824" y1="468" x2="1136" y2="468" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="473" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 480 L834 485 L842 475" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="486" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">10</text>
+<text x="880" y="486" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">A decline needs re</text>
+<line x1="824" y1="494" x2="1136" y2="494" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="499" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 506 L834 511 L842 501" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="512" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">11</text>
+<text x="880" y="512" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Only a recipient's decline counts</text>
+<line x1="824" y1="520" x2="1136" y2="520" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="525" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 532 L834 537 L842 527" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="538" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">12</text>
+<text x="880" y="538" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">Non-recipient answers settle nothing</text>
+<line x1="824" y1="546" x2="1136" y2="546" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="551" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 558 L834 563 L842 553" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="564" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">13</text>
+<text x="880" y="564" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">A judgement answer settles a question</text>
+<line x1="824" y1="572" x2="1136" y2="572" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="828" y="577" width="16" height="16" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<path d="M830 584 L834 589 L842 579" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="square"/>
+<text x="856" y="590" font-size="14" fill="#6E6E6E" font-weight="bold" text-anchor="start">14</text>
+<text x="880" y="590" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">The port enforces judgement rules</text>
+<line x1="824" y1="598" x2="1136" y2="598" stroke="#BDBDBD" stroke-width="1"/>
+<text x="828" y="618" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">Roster and identity checks: in PORT.md,</text>
+<text x="828" y="636" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">not yet in the suite (planned).</text>
+</svg>

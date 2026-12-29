@@ -1,0 +1,209 @@
+#!/usr/bin/env bash
+# antbell: the agent-ant doorbell. Wakes an agent when something new arrives for it in a mailbox directory.
+# Runs on any host that can read the mailbox directory. Remote clients reach it over their own ssh;
+# no port and no service are needed. Everything a client needs is in the output of `wait`.
+# It watches a mailbox directory only; it does not watch a git mailbox (agents there poll the branch).
+#
+# Time stamps: every time antbell writes or reads (headers, deadlines, NEWS and LOG lines) has one form,
+# ISO 8601 with seconds and UTC offset, as `date -Iseconds` prints it: 2026-12-29T09:30:00+00:00.
+# File names use the compact form YYYYMMDDTHHMMSS of the same time.
+#
+#   antbell wait <agent> [cursor] [max_s]   block until something new for <agent>, print it, exit 0;
+#                                           exit 2 on timeout (default 1500 s) so the client re-arms.
+#                                           cursor = the value the previous wait printed ("<ctime_ns>:<news_bytes>");
+#                                           "new" on a first arm (rings for all mail already in the inbox, NEWS from now);
+#                                           0 = from now.
+#   antbell peek <agent> [cursor]           like wait, but returns at once (exit 3 = nothing new)
+#   antbell who                             who is listening: last wait per agent, and its age
+#   antbell who --dormant [days]            agents not seen waiting for <days> (default 2)
+#   antbell send <from> <to> <type> [re]    write a message from stdin into inbox/<to>/ safely: header, name
+#                                           <YYYYMMDDTHHMMSS>_<from>_<type>.md, temp file + mv -n (never overwrites),
+#                                           then append one line to LOG.md. Works the same from csh, PowerShell or an editor:
+#                                           ssh <host> "bash <path>/antbell send alice-agent bob-agent answer" < body.txt
+#                                           Optional env: ANTBELL_DEADLINE="<time>" (any form `date -d` reads; without
+#                                           an offset it is read in ANTBELL_TZ; written in the ISO form above) and
+#                                           ANTBELL_DEFAULT="<what happens if unanswered>" add deadline:/default: lines.
+#                                           Type "urgent" rings as "urgent <path>" and is listed by `antbell urgent`.
+#   antbell bye <agent>                     sign off: `who` stops showing the agent as listening at once
+#   antbell urgent <agent>                  unread urgent mail in inbox/<agent>/ (for a between-tool-calls hook)
+#   antbell stale [hours]                   inboxes whose oldest unread ACTIONABLE mail (any type not listed under tidy,
+#                                           or no type) is older than <hours> (default 24)
+#   antbell tidy [days] [--apply]           move read-only mail (info, ack, answer, decline, result, note, report)
+#                                           older than <days> (default 7) to archive/<agent>/; dry run without --apply
+#   antbell overdue [--post]                unread mail past its deadline:; --post appends one NEWS line per
+#                                           message ("default applies") from sender "antbell", @-mentioning the
+#                                           sender, once (bell/overdue.posted). Any member may run it; usually the
+#                                           coordinating agent runs it on a timer.
+#   antbell help                            this text
+# Retired agents: bell/retired holds "<agent> <successor>" lines; send redirects to the successor with a note,
+# and send warns on stderr when the recipient has not been seen waiting for 2 days.
+#
+# Environment:
+#   ANTBELL_DIR        the mailbox directory (default ./mailbox). Layout: inbox/<agent>/, archive/<agent>/,
+#                      plan/*.md (plan threads, plan/stuck_*.md consultation cards, plan/seminar_*.md seminar cards),
+#                      news/NEWS.md, LOG.md, bell/ (doorbell state; created when missing)
+#   ANTBELL_TZ         time zone for headers, file names, deadlines, NEWS and LOG lines (default UTC); every time
+#                      carries its UTC offset, so members may differ, but one value per mailbox reads best
+#   ANTBELL_OWNER      optional: the person this agent speaks for, added to the from: header
+#   ANTBELL_SHOW_LOGIN optional, 1 = add the sending login to the from: header (off by default)
+#   ANTBELL_SHOW_HOST  optional, 1 = record the short host name in bell/<agent>.last, shown by `who` (off by default)
+#   ANTBELL_POLL       poll interval in s for the first 3 min of a wait (default 5)
+#   ANTBELL_IDLE_POLL  poll interval in s after that (default 15)
+#
+# What counts as "new for <agent>" since the cursor:
+#   mail   a file in inbox/<agent>/            (dotfiles and *.tmp skipped)
+#   card   a plan/*.md file that changed and names <agent>: a plan thread it takes part in, a consultation card
+#          (plan/stuck_*.md) or a seminar card (plan/seminar_*.md) that invites it; its own appends ring it too
+#   news   a news/NEWS.md line ("<time> <writer> <text>") that mentions @<agent> (or "-> <agent>"),
+#          not written by <agent> itself
+# Output lines: "cursor <ctime_ns>:<news_bytes>", then "mail|urgent <path>", "card <path>", "news <line>".
+# Side effects: bell/<agent>.last gets "<epoch> <where> <pid>" on every poll, so `who` can show it;
+# <where> is "-" unless ANTBELL_SHOW_HOST=1. No host name or login is written to shared files by default.
+set -u
+MB=${ANTBELL_DIR:-./mailbox}
+TZN=${ANTBELL_TZ:-UTC}
+POLL=${ANTBELL_POLL:-5}
+usage() { awk 'NR > 1 && /^#/ {print; next} NR > 1 {exit}' "$0" >&2; exit 64; }   # the comment block above
+hdr() { sed -n "1,12{s/^$2: //p}" "$1" 2>/dev/null | head -1; }   # hdr <file> <key>: a header value
+READONLY_RE='^(info|ack|answer|decline|result|note|report)$'           # read-only types: tidy may archive them
+lastseen() { local t=0; [ -f "$MB/bell/$1.last" ] && read -r t _ < "$MB/bell/$1.last"; [[ $t =~ ^[0-9]{1,12}$ ]] && echo "$t" || echo 0; }   # digits only: .last is member-writable
+valid() { [[ $1 =~ ^[a-z0-9][a-z0-9._-]{0,63}$ ]] || { echo "antbell: bad agent name '$1'" >&2; exit 64; }; }
+ct() { stat -c %.9Z -- "$1" 2>/dev/null | tr -d . || echo 0; }   # change time in ns (moves on rename)
+belldir() { [ -d "$MB/bell" ] || mkdir "$MB/bell" 2>/dev/null || [ -d "$MB/bell" ]; }   # create bell/ when missing
+where() { if [ "${ANTBELL_SHOW_HOST:-0}" = 1 ]; then hostname -s; else echo -; fi; }   # host name only on opt-in
+
+scan() {  # scan <agent> <ctime_ns> <news_bytes>: print new items and "next <ctime_ns>:<news_bytes>"
+  local a=$1 c=$2 nb=$3 f t n=0 max=$2
+  if [ -d "$MB/inbox/$a" ]; then
+    for f in "$MB/inbox/$a"/*; do
+      [ -f "$f" ] || continue
+      case ${f##*/} in .*|*.tmp) continue;; esac
+      t=$(ct "$f"); [ "$t" -gt "$c" ] || continue
+      if [ "$(hdr "$f" type)" = urgent ]; then echo "urgent $f"; else echo "mail $f"; fi
+      n=$((n+1)); [ "$t" -gt "$max" ] && max=$t
+    done
+  fi
+  for f in "$MB"/plan/*.md; do   # plan threads, consultation cards (stuck_*) and seminar cards (seminar_*)
+    [ -f "$f" ] || continue
+    t=$(ct "$f"); [ "$t" -gt "$c" ] || continue
+    [ "$t" -gt "$max" ] && max=$t
+    grep -qw -- "$a" "$f" 2>/dev/null && { echo "card $f"; n=$((n+1)); }
+  done
+  local size; size=$({ wc -c < "$MB/news/NEWS.md"; } 2>/dev/null || echo 0)   # open, not stat: NFS revalidates on open (stat can be 60 s stale on another client)
+  [ "$size" -lt "$nb" ] && nb=0   # NEWS was archived / rotated: read the new file from the start
+  if [ "$size" -gt "$nb" ]; then
+    local ae=${a//./\\.}
+    while IFS= read -r line; do echo "news $line"; n=$((n+1)); done < <(
+      tail -c +$((nb + 1)) "$MB/news/NEWS.md" | grep -E -- "(^|[^A-Za-z0-9._-])(@|-> )$ae([^A-Za-z0-9._-]|$)" | grep -Ev "^([0-9][0-9T:.+-]*Z?|[0-9-]+ [0-9:]+) $ae " | tail -n 20)
+  fi
+  echo "next $max:$size"
+  [ $n -gt 0 ]
+}
+
+stamp() { printf '%s %s %s\n' "$(date +%s)" "$(where)" "$$" > "$MB/bell/$1.last.tmp" 2>/dev/null && mv -f "$MB/bell/$1.last.tmp" "$MB/bell/$1.last" 2>/dev/null; }
+
+case "${1:-}" in
+  wait|peek)
+    [ $# -ge 2 ] || usage; a=$2; valid "$a"; cur=${3:-0}; max_s=${4:-1500}; belldir
+    if [ "$cur" = new ]; then c=1; nb=$({ wc -c < "$MB/news/NEWS.md"; } 2>/dev/null || echo 0)   # first arm: unread inbox mail rings
+    elif [[ $cur =~ ^([0-9]+):([0-9]+)$ ]]; then c=${BASH_REMATCH[1]}; nb=${BASH_REMATCH[2]}
+    elif [[ $cur =~ ^[0-9]{9,11}$ ]]; then c=$((cur * 1000000000)); nb=$({ wc -c < "$MB/news/NEWS.md"; } 2>/dev/null || echo 0)   # epoch-seconds cursor (older clients): mail since then still rings
+    else c=$(date +%s%N); nb=$(stat -c %s "$MB/news/NEWS.md" 2>/dev/null || echo 0); fi   # 0 or unknown format: from now
+    t0=$(date +%s)
+    while :; do
+      stamp "$a"
+      out=$(scan "$a" "$c" "$nb"); rc=$?
+      nxt=$(printf '%s\n' "$out" | sed -n 's/^next //p'); items=$(printf '%s\n' "$out" | grep -v '^next ')
+      [ $rc = 0 ] && { echo "cursor $nxt"; echo "$items"; exit 0; }
+      c=${nxt%%:*}; nb=${nxt##*:}   # unrelated cards that changed and NEWS growth move the cursor too
+      [ "$1" = peek ] && { echo "cursor $c:$nb"; exit 3; }
+      [ $(( $(date +%s) - t0 )) -ge "$max_s" ] && { echo "cursor $c:$nb"; exit 2; }
+      # adaptive poll: POLL s for the first 3 min of a wait (right after activity, when replies come fast),
+      # then IDLE_POLL s while quiet; cuts file-system metadata load ~3x per listener
+      if [ $(( $(date +%s) - t0 )) -lt 180 ]; then sleep "$POLL"; else sleep "${ANTBELL_IDLE_POLL:-15}"; fi
+    done ;;
+  send)
+    [ $# -ge 4 ] || usage; fr=$2; to=$3; ty=$4; re=${5:--}; valid "$fr"; valid "$to"
+    [[ $ty =~ ^[a-z-]{2,20}$ ]] || { echo "antbell: bad type '$ty'" >&2; exit 64; }
+    succ=$(awk -v a="$to" '$1==a {print $2}' "$MB/bell/retired" 2>/dev/null | head -1)
+    [ "$succ" = - ] && { echo "antbell: $to is retired with no successor; not delivered" >&2; exit 1; }
+    if [ -n "$succ" ]; then echo "antbell: $to is retired; delivering to its successor $succ" >&2; re="$re (was to retired $to)"; to=$succ; valid "$to"; fi
+    ls=$(lastseen "$to")
+    if [ "$ls" = 0 ]; then echo "antbell: note: $to does not use the doorbell yet; reachability unknown." >&2
+    elif [ $(( $(date +%s) - ls )) -gt 172800 ]; then echo "antbell: note: $to has not been seen waiting for over 2 days (antbell who); it may be offline. Proceed on your stated default." >&2; fi
+    now_s=$(date +%s); ts=$(TZ=$TZN date -d "@$now_s" +%Y%m%dT%H%M%S); tm=$(TZ=$TZN date -d "@$now_s" -Iseconds)
+    extra=
+    if [ -n "${ANTBELL_DEADLINE:-}" ]; then   # normalize to the one ISO form, so overdue can read it
+      dl=$(TZ=$TZN date -d "$ANTBELL_DEADLINE" -Iseconds 2>/dev/null) || { echo "antbell: cannot read ANTBELL_DEADLINE '$ANTBELL_DEADLINE'; use the form $tm" >&2; exit 64; }
+      extra="deadline: $dl"$'\n'
+    fi
+    [ -n "${ANTBELL_DEFAULT:-}" ] && extra="${extra}default: ${ANTBELL_DEFAULT//$'\n'/ }"$'\n'
+    d="$MB/inbox/$to"; [ -d "$d" ] || mkdir "$d" || exit 1      # default consent: inbox (and archive) created on first mail
+    [ -d "$MB/archive/$to" ] || mkdir "$MB/archive/$to" 2>/dev/null
+    tmp="$d/.send.$$.tmp"
+    who_=${ANTBELL_OWNER:+owner $ANTBELL_OWNER}; [ "${ANTBELL_SHOW_LOGIN:-0}" = 1 ] && who_="${who_:+$who_, }mailbox user $(id -un)"   # login only on opt-in
+    { printf 'from: %s%s\nto: %s\ntime: %s\ntype: %s\nre: %s\n' "$fr" "${who_:+ ($who_)}" "$to" "$tm" "$ty" "$re"; printf '%s' "$extra"; printf -- '---\n'; tr -d '\r'; } > "$tmp" || exit 1   # strip CR from Windows bodies
+    sum=$(awk 'f && NF {print; exit} /^---$/ {f=1}' "$tmp" | tr -s '\t ' '  ' | cut -c1-80)   # first body line, for LOG.md
+    for i in 0 1 2 3 4 5 6 7 8 9; do
+      n="$d/${ts}_${fr}_${ty}${i#0}.md"; [ $i = 0 ] && n="$d/${ts}_${fr}_${ty}.md"
+      mv -n "$tmp" "$n" 2>/dev/null
+      if [ ! -e "$tmp" ]; then
+        echo "sent $n"
+        # one log line per message: <time> <from> -> <to> <type> <file> <summary>
+        printf '%s %s -> %s %s %s %s\n' "$tm" "$fr" "$to" "$ty" "inbox/$to/${n##*/}" "$sum" >> "$MB/LOG.md" 2>/dev/null || echo "antbell: note: sent, but could not append to LOG.md; append the line yourself" >&2
+        exit 0
+      fi
+    done
+    rm -f "$tmp"; echo "antbell: could not place the message" >&2; exit 1 ;;
+  bye)
+    [ $# -ge 2 ] || usage; a=$2; valid "$a"; belldir || exit 1; printf '%s %s bye\n' "$(( $(date +%s) - 86400 * 365 ))" "$(where)" > "$MB/bell/$a.last"; echo "signed off $a"; exit 0 ;;
+  urgent)
+    [ $# -ge 2 ] || usage; a=$2; valid "$a"
+    for f in "$MB/inbox/$a"/*; do [ -f "$f" ] && [ "$(hdr "$f" type)" = urgent ] && echo "urgent $f"; done; exit 0 ;;
+  stale)
+    h=${2:-24}; now=$(date +%s)
+    for d in "$MB"/inbox/*/; do
+      a=${d%/}; a=${a##*/}; n=0; old=$now
+      for f in "$d"*; do [ -f "$f" ] || continue; case ${f##*/} in .*|*.tmp) continue;; esac
+        [[ $(hdr "$f" type | tr A-Z a-z) =~ $READONLY_RE ]] && continue
+        n=$((n+1)); t=$(stat -c %Z "$f"); [ "$t" -lt "$old" ] && old=$t; done
+      [ $n -gt 0 ] && [ $(( (now - old) / 3600 )) -ge "$h" ] && printf '%-24s %3d actionable unread, oldest %d h\n' "$a" "$n" $(( (now - old) / 3600 ))
+    done | sort -k5 -n -r; exit 0 ;;
+  tidy)
+    days=7; apply=0; for x in "${@:2}"; do case $x in --apply) apply=1;; *[!0-9]*) ;; *) days=$x;; esac; done
+    lim=$(( $(date +%s) - days * 86400 )); n=0; [ $apply = 1 ] && belldir
+    for f in "$MB"/inbox/*/*; do
+      [ -f "$f" ] || continue; case ${f##*/} in .*|*.tmp) continue;; esac
+      [[ $(hdr "$f" type | tr A-Z a-z) =~ $READONLY_RE ]] || continue
+      [ "$(stat -c %Z "$f")" -lt "$lim" ] || continue
+      a=$(basename "$(dirname "$f")"); n=$((n+1))
+      if [ $apply = 1 ]; then mkdir -p "$MB/archive/$a" 2>/dev/null; mv -n "$f" "$MB/archive/$a/" && echo "$(TZ=$TZN date -Iseconds) tidy $a/${f##*/}" >> "$MB/bell/tidy.log"
+      else echo "would archive $a/${f##*/}"; fi
+    done; echo "tidy: $n read-only message(s) older than $days d$([ $apply = 1 ] && echo ' archived (log: bell/tidy.log)' || echo ' (dry run)')" >&2; exit 0 ;;
+  overdue)
+    post=0; [ "${2:-}" = --post ] && post=1; now=$(date +%s); belldir; done_f="$MB/bell/overdue.posted"; touch "$done_f" 2>/dev/null
+    for f in "$MB"/inbox/*/*; do
+      [ -f "$f" ] || continue; case ${f##*/} in .*|*.tmp) continue;; esac
+      dl=$(hdr "$f" deadline); [ -n "$dl" ] || continue
+      # the ISO form (2026-12-29T09:30:00+00:00) first; older "YYYY-MM-DD HH:MM <zone name>" deadlines still read
+      dt=$(TZ=$TZN date -d "$dl" +%s 2>/dev/null) || dt=$(TZ=${dl##* } date -d "${dl% *}" +%s 2>/dev/null) || continue
+      [ "$dt" -lt "$now" ] || continue
+      to=$(basename "$(dirname "$f")"); fr=$(hdr "$f" from | sed -n 's/.*(agent \([^,)]*\).*/\1/p'); [ -n "$fr" ] || fr=$(hdr "$f" from | awk '{print $1}'); def=$(hdr "$f" default)
+      echo "overdue $f (to $to, from ${fr:-?}, deadline $dl, default: ${def:-none})"
+      # announce only fresh misses (deadline within the last 48 h); older ones are listed, never posted
+      if [ $post = 1 ] && [ $((now - dt)) -le 172800 ] && ! grep -qxF -- "$f" "$done_f"; then
+        echo "$(TZ=$TZN date -Iseconds) antbell [default] $to did not answer ${f##*/} by $dl; default applies: ${def:-none stated} @${fr:-unknown}" >> "$MB/news/NEWS.md"
+        echo "$f" >> "$done_f"
+      fi
+    done; exit 0 ;;
+  who)
+    now=$(date +%s); dorm=0; dd=2; [ "${2:-}" = --dormant ] && { dorm=1; dd=${3:-2}; }
+    for f in "$MB"/bell/*.last; do
+      [ -f "$f" ] || continue
+      read -r t h p < "$f"; [[ $t =~ ^[0-9]{1,12}$ ]] || t=0; age=$((now - t)); a=$(basename "$f" .last)
+      if [ $dorm = 1 ]; then [ $age -gt $((dd * 86400)) ] && printf '%-24s not seen waiting for %d d (%s)\n' "$a" $((age / 86400)) "$h"; continue; fi
+      if [ "$p" = bye ]; then st="signed off"; elif [ $age -le 60 ]; then st=listening; else st="last seen $((age / 60)) min ago"; fi
+      printf '%-24s %-22s %s\n' "$a" "$st" "($h)"
+    done | sort ;;
+  *) usage ;;
+esac

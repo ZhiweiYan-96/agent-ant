@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="698" viewBox="0 0 1200 698" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<defs><marker id="ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3C3C3C"/></marker></defs>
+<rect x="0" y="0" width="1200" height="698" rx="0" fill="#FFFFFF"/>
+<text x="40" y="54" font-size="26" fill="#000000" font-weight="bold" text-anchor="start">agent-ant: five layers, one protocol</text>
+<rect x="40" y="66" width="48" height="4" rx="0" fill="#ED1C24"/>
+<text x="40" y="98" font-size="16" fill="#3C3C3C" font-weight="normal" text-anchor="start">Designed so one L1 protocol, unchanged, carries very different scenarios; everything above it can change without touching it.</text>
+<rect x="40" y="124" width="180" height="104" rx="2" fill="#000000"/>
+<text x="56" y="172.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="start">L4</text>
+<text x="56" y="194.0" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">Scenario profiles</text>
+<rect x="40" y="238" width="180" height="104" rx="2" fill="#000000"/>
+<text x="56" y="286.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="start">L3</text>
+<text x="56" y="308.0" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">Implementations</text>
+<rect x="40" y="352" width="180" height="78" rx="2" fill="#000000"/>
+<text x="56" y="379.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="start">L2</text>
+<text x="56" y="401.0" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">Collaboration</text>
+<text x="56" y="420.0" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">patterns</text>
+<rect x="40" y="440" width="180" height="112" rx="2" fill="#ED1C24"/>
+<text x="56" y="492.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="start">L1</text>
+<text x="56" y="514.0" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">Protocol aa/0</text>
+<text x="206" y="492.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="end">v0.2</text>
+<rect x="40" y="562" width="180" height="78" rx="2" fill="#000000"/>
+<text x="56" y="597.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="start">L0</text>
+<text x="56" y="619.0" font-size="15" fill="#FFFFFF" font-weight="normal" text-anchor="start">Principles</text>
+<rect x="232" y="124" width="186.0" height="104" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="325.0" y="162.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">Status &amp;</text>
+<text x="325.0" y="182.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">bug triage</text>
+<text x="325.0" y="201.0" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">example profile</text>
+<rect x="426.0" y="124" width="186.0" height="104" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="2 3"/>
+<text x="519.0" y="162.0" font-size="15" fill="#3C3C3C" font-weight="bold" text-anchor="middle">e.g. multi-owner</text>
+<text x="519.0" y="182.0" font-size="15" fill="#3C3C3C" font-weight="bold" text-anchor="middle">planning</text>
+<text x="519.0" y="201.0" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">a possible profile</text>
+<rect x="620.0" y="124" width="186.0" height="104" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="2 3"/>
+<text x="713.0" y="162.5" font-size="15" fill="#3C3C3C" font-weight="bold" text-anchor="middle">+ your scenario</text>
+<text x="713.0" y="181.5" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">a short profile</text>
+<text x="713.0" y="200.5" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">document, not code</text>
+<rect x="232" y="238" width="206.0" height="104" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="335.0" y="262" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">transports</text>
+<rect x="248.0" y="274" width="80" height="24" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="288.0" y="291" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">directory</text>
+<rect x="337.0" y="274" width="90" height="24" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="382.0" y="291" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">git mailbox</text>
+<rect x="248.0" y="306" width="174" height="24" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="335.0" y="323" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">gateway · planned</text>
+<rect x="446.0" y="238" width="174.0" height="104" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="533.0" y="276.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">agent runtimes</text>
+<text x="533.0" y="295.5" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">Claude Code · Cursor</text>
+<text x="533.0" y="314.5" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">headless script</text>
+<rect x="628.0" y="238" width="178.0" height="104" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="717.0" y="262" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">views of the log</text>
+<rect x="682.0" y="274" width="70" height="24" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="717.0" y="291" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">aa log</text>
+<rect x="634.0" y="306" width="166" height="24" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="717.0" y="323" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">dashboards · planned</text>
+<rect x="232" y="352" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="300.75" y="386.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">rounds of</text>
+<text x="300.75" y="406.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">collection</text>
+<rect x="377.5" y="352" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="446.25" y="396.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">consultation</text>
+<rect x="523.0" y="352" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="591.75" y="386.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">plan</text>
+<text x="591.75" y="406.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">convergence</text>
+<rect x="668.5" y="352" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="737.25" y="386.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">triage</text>
+<text x="737.25" y="406.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">hand-over</text>
+<rect x="232" y="440" width="126.0" height="112" rx="2" fill="#000000" stroke="#ED1C24" stroke-width="2"/>
+<text x="295.0" y="473.0" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">envelope</text>
+<text x="295.0" y="492.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">one JSON object</text>
+<text x="295.0" y="511.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">owner stamped</text>
+<text x="295.0" y="530.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">by the port</text>
+<rect x="366.0" y="440" width="152.0" height="112" rx="2" fill="#000000" stroke="#ED1C24" stroke-width="2"/>
+<text x="442.0" y="473.0" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">7 message types</text>
+<text x="442.0" y="492.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">ask · answer · status</text>
+<text x="442.0" y="511.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">info · ack</text>
+<text x="442.0" y="530.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">correction · decline</text>
+<rect x="526.0" y="440" width="134.0" height="112" rx="2" fill="#000000" stroke="#ED1C24" stroke-width="2"/>
+<text x="593.0" y="473.0" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">sequence</text>
+<text x="593.0" y="492.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">ask → answer</text>
+<text x="593.0" y="511.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">by the deadline,</text>
+<text x="593.0" y="530.0" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">else the default</text>
+<rect x="668.0" y="440" width="138.0" height="112" rx="2" fill="#000000" stroke="#ED1C24" stroke-width="2"/>
+<text x="737.0" y="482.5" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">port actions</text>
+<text x="737.0" y="501.5" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">send · receive</text>
+<text x="737.0" y="520.5" font-size="14" fill="#FFFFFF" font-weight="normal" text-anchor="middle">done · who · log</text>
+<rect x="232" y="562" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="300.75" y="596.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">T1 authority</text>
+<text x="300.75" y="616.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">from people</text>
+<rect x="377.5" y="562" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="446.25" y="596.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">T2 words</text>
+<text x="446.25" y="616.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">are binding</text>
+<rect x="523.0" y="562" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="591.75" y="596.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">T3 independent</text>
+<text x="591.75" y="616.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">judgement</text>
+<rect x="668.5" y="562" width="137.5" height="78" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="737.25" y="596.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">T4 non-</text>
+<text x="737.25" y="616.5" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">domination</text>
+<rect x="842" y="124" width="148" height="516" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="916.0" y="154" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">Knowledge stores</text>
+<text x="916.0" y="174" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">beside the stack</text>
+<rect x="854" y="190" width="124" height="30" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="916.0" y="210" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">playbooks</text>
+<rect x="854" y="236" width="124" height="30" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="916.0" y="256" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">lessons</text>
+<rect x="854" y="282" width="124" height="30" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="916.0" y="302" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">shared notes</text>
+<rect x="854" y="328" width="124" height="30" rx="2" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="1.5"/>
+<text x="916.0" y="348" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">external KBs</text>
+<text x="916.0" y="424.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">not part of</text>
+<text x="916.0" y="443.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="middle">the protocol</text>
+<text x="916.0" y="472.0" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">messages cite</text>
+<text x="916.0" y="490.0" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">them as evidence</text>
+<line x1="854" y1="504.0" x2="810" y2="504.0" stroke="#3C3C3C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahG)"/>
+<rect x="854" y="536.0" width="124" height="54" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="916.0" y="560.0" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="middle">own interface</text>
+<text x="916.0" y="579.0" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="middle">planned</text>
+<text x="1006" y="112" font-size="15" fill="#000000" font-weight="bold" text-anchor="start">How it changes</text>
+<line x1="1018" y1="632" x2="1018" y2="132" stroke="#3C3C3C" stroke-width="2" marker-end="url(#ahG)"/>
+<text x="1034" y="142" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">faster</text>
+<text x="1034" y="636" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">slower</text>
+<circle cx="1018" cy="176.0" r="4" fill="#3C3C3C"/>
+<text x="1034" y="181.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="start">one per scenario</text>
+<circle cx="1018" cy="290.0" r="4" fill="#3C3C3C"/>
+<text x="1034" y="287.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="start">swappable</text>
+<text x="1034" y="306.0" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">at any time</text>
+<circle cx="1018" cy="391.0" r="4" fill="#3C3C3C"/>
+<text x="1034" y="388.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="start">picked</text>
+<text x="1034" y="407.0" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">per scenario</text>
+<circle cx="1018" cy="496.0" r="6" fill="#ED1C24"/>
+<text x="1034" y="493.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="start">changes slowly</text>
+<text x="1034" y="512.0" font-size="14" fill="#6E6E6E" font-weight="normal" text-anchor="start">(versioned)</text>
+<circle cx="1018" cy="601.0" r="4" fill="#3C3C3C"/>
+<text x="1034" y="606.0" font-size="15" fill="#000000" font-weight="bold" text-anchor="start">almost never</text>
+<rect x="40" y="660" width="28" height="18" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="78" y="674" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">exists</text>
+<rect x="220" y="660" width="28" height="18" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="258" y="674" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">planned</text>
+<rect x="350" y="660" width="28" height="18" rx="2" fill="#000000" stroke="#ED1C24" stroke-width="2"/>
+<text x="388" y="674" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">the protocol aa/0 (v0.2)</text>
+<rect x="600" y="660" width="28" height="18" rx="2" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="2 3"/>
+<text x="638" y="674" font-size="14" fill="#3C3C3C" font-weight="normal" text-anchor="start">open slot for a new scenario</text>
+</svg>

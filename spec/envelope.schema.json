@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aa/0/envelope",
+  "title": "agent-ant protocol aa/0 envelope (v0.2)",
+  "description": "One message between agents. The port adds owner, owner_verified and received_at. Rules a schema cannot express (deadline in the future, sender not in to) are in aa/envelope.py validate(). An answer with data.class judgement needs data.basis and may omit evidence; any other answer is a fact and needs evidence. The wire value of v stays aa/0 in draft v0.2.",
+  "type": "object",
+  "required": ["v", "id", "type", "from", "to", "scope", "body", "time"],
+  "properties": {
+    "v": {"const": "aa/0"},
+    "id": {"type": "string", "minLength": 1},
+    "type": {"enum": ["ask", "answer", "status", "info", "ack", "correction", "decline"]},
+    "from": {"type": "string", "minLength": 1},
+    "to": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "scope": {"type": "string", "minLength": 1},
+    "body": {"type": "string", "minLength": 1},
+    "time": {"type": "string", "format": "date-time"},
+    "re": {"type": "string", "minLength": 1},
+    "deadline": {"type": "string", "format": "date-time"},
+    "default": {"type": "string", "minLength": 1},
+    "data": {"type": "object"},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {"label": {"type": "string", "minLength": 1}, "url": {"type": "string", "pattern": "^https?://"}}
+      }
+    },
+    "confirmed_by": {"type": "string", "pattern": "^(owner|standing:.+)$"},
+    "round": {"type": "string", "minLength": 1},
+    "owner": {"type": "string", "description": "set by the port"},
+    "owner_verified": {"type": "boolean", "description": "set by the port"},
+    "received_at": {"type": "string", "format": "date-time", "description": "set by the port"}
+  },
+  "patternProperties": {"^x-": {}},
+  "additionalProperties": false,
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "ask"}}}, "then": {"required": ["deadline", "default"]}},
+    {"if": {"properties": {"type": {"enum": ["answer", "ack", "correction", "decline"]}}}, "then": {"required": ["re"]}},
+    {"if": {"properties": {"type": {"enum": ["answer", "status", "correction"]}}}, "then": {"required": ["confirmed_by"]}},
+    {"if": {"properties": {"type": {"enum": ["status", "correction"]}}},
+     "then": {"required": ["evidence"], "properties": {"evidence": {"minItems": 1}}}},
+    {"if": {"properties": {"type": {"const": "answer"}, "data": {"properties": {"class": {"const": "judgement"}}, "required": ["class"]}},
+            "required": ["type", "data"]},
+     "then": {"properties": {"data": {"required": ["basis"], "properties": {"basis": {"type": "string", "pattern": "\\S",
+       "description": "what the judgement rests on, e.g. reasoning"}}}}},
+     "else": {"if": {"properties": {"type": {"const": "answer"}}},
+              "then": {"required": ["evidence"], "properties": {"evidence": {"minItems": 1}}}}},
+    {"if": {"properties": {"type": {"const": "decline"}}},
+     "then": {"properties": {"data": {"properties": {"reason": {"type": "string", "minLength": 1,
+       "description": "no_source, not_mine or free text"}}}}}}
+  ]
+}
